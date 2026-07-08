@@ -559,18 +559,48 @@
       document.getElementById('out-schema').textContent = JSON.stringify(data.stage3_schema, null, 2);
       document.getElementById('out-refined').textContent = JSON.stringify(data.stage4_refined, null, 2);
 
-      const v = data.validation;
-      const vbox = document.getElementById('out-validation');
-      if (v.valid) {
-        vbox.innerHTML = `
-          <div class="valid-icon">🎉</div>
-          <div class="valid">Schema is Valid!</div>
-          <p style="color:#555;margin-top:10px;font-size:14px;">All checks passed. Output is production-ready.</p>`;
-      } else {
-        let html = `<div class="valid-icon">⚠️</div><div class="invalid">${v.error_count} Issue(s) Found</div>`;
-        v.errors.forEach(e => { html += `<div class="error-item">❌ ${e}</div>`; });
-        vbox.innerHTML = html;
-      }
+const v = data.validation;
+const vbox = document.getElementById('out-validation');
+
+if (!v) {
+
+  vbox.innerHTML = `
+    <div class="valid-icon">⚠️</div>
+    <div class="invalid">Pipeline Error</div>
+    <div class="error-item">
+      ❌ ${data.error || data.message || 'Unknown error occurred. Please try again.'}
+    </div>
+  `;
+
+} else if (v.valid) {
+
+  vbox.innerHTML = `
+    <div class="valid-icon">🎉</div>
+    <div class="valid">Schema is Valid!</div>
+    <p style="color:#555;margin-top:10px;font-size:14px;">
+      All checks passed. Output is production-ready.
+    </p>
+  `;
+
+} else {
+
+  let html = `
+    <div class="valid-icon">⚠️</div>
+    <div class="invalid">
+      ${v.error_count} Issue(s) Found
+    </div>
+  `;
+
+  v.errors.forEach(e => {
+    html += `
+      <div class="error-item">
+        ❌ ${e}
+      </div>
+    `;
+  });
+
+  vbox.innerHTML = html;
+}
 
       document.getElementById('loading').style.display = 'none';
       document.getElementById('output').style.display = 'block';
